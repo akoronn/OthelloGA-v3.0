@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Random;
 
 public struct Move
 {
@@ -18,7 +19,6 @@ class OthelloAI
     {
         MaxDepth = maxDepth;
         Evaluation = evaluation;
-
     }
 
     // 最善手を返す
@@ -60,6 +60,41 @@ class OthelloAI
         }
 
         return bestPut;
+    }
+
+    public static ulong GetRandomMove(Board board, Random random)
+    {
+        ulong playerLegal = OthelloCore.GetLegalBoard(board);
+
+        // 合法手なし
+        if (playerLegal == 0) return 0;
+
+        int count = BitOperations.PopCount(playerLegal);
+
+        int n = 0;
+        int randomIndex = random.Next(count);
+
+        ulong put = 0x8000000000000000;
+
+        for (int p = 0; p < 8; p++)
+        {
+            for (int q = 0; q < 8; q++)
+            {
+                if ((put & playerLegal) != 0)
+                {
+                    if (n == randomIndex)
+                    {
+                        return put;
+                    }
+
+                    n += 1;
+                }
+
+                put >>= 1;
+            }
+        }
+
+        throw new InvalidOperationException("ランダム手の選択に失敗しました。");
     }
 
     private int AlphaBeta(Board board, int depth, int alpha, int beta)
